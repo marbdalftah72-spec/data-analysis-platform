@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة تحليل البيانات | Mega Data Analysis Platform</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#16213a; --text:#f1f5f9;
+    --muted:#94a3b8; --accent:#38bdf8; --accent2:#34d399; --warn:#fbbf24;
+    --danger:#f87171; --border:#334155; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+       background:linear-gradient(160deg,#0b1226,#0f172a 45%,#10233f);
+       color:var(--text);min-height:100vh}
+  header{padding:22px 28px;display:flex;flex-wrap:wrap;gap:14px;
+         align-items:center;justify-content:space-between;
+         border-bottom:1px solid var(--border)}
+  header h1{margin:0;font-size:1.65rem}
+  header p{margin:4px 0 0;color:var(--muted)}
+  .badge{background:var(--panel);border:1px solid var(--border);
+         border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--muted)}
+  .badge b{color:var(--accent2)}
+  button{background:var(--accent);color:#082f49;border:0;border-radius:10px;
+         padding:10px 18px;font-weight:700;cursor:pointer;font-size:.95rem}
+  button:hover{filter:brightness(1.1)}
+  button.secondary{background:var(--panel);color:var(--text);
+                   border:1px solid var(--border)}
+  button.ghost{background:transparent;color:var(--accent);
+               border:1px solid var(--accent)}
+  main{max-width:1280px;margin:0 auto;padding:22px 18px 60px;
+       display:grid;grid-template-columns:340px 1fr;gap:18px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);
+        border-radius:var(--radius);padding:18px;margin-bottom:18px}
+  .card h2{margin:0 0 14px;font-size:1.1rem;color:var(--accent)}
+  .card h3{margin:16px 0 8px;font-size:1rem}
+  label{display:block;margin:12px 0 5px;color:var(--muted);font-size:.88rem}
+  input,select,textarea{width:100%;background:var(--panel2);color:var(--text);
+    border:1px solid var(--border);border-radius:9px;padding:9px 11px;
+    font-size:.95rem;font-family:inherit}
+  textarea{min-height:110px;direction:ltr;text-align:left;
+           font-family:Consolas,monospace;font-size:.82rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1}
+  .row button{margin-top:14px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+         gap:12px}
+  .stat{background:var(--panel2);border:1px solid var(--border);
+        border-radius:12px;padding:14px;text-align:center}
+  .stat .num{font-size:1.55rem;font-weight:800;color:var(--accent)}
+  .stat .lbl{color:var(--muted);font-size:.82rem;margin-top:3px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem;
+        display:block;overflow-x:auto;white-space:nowrap}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--border);
+        text-align:start}
+  th{color:var(--accent);background:var(--panel2)}
+  tr:hover td{background:rgba(56,189,248,.06)}
+  canvas{width:100%;height:300px;background:var(--panel2);
+         border:1px solid var(--border);border-radius:12px}
+  .msg{padding:12px 16px;border-radius:10px;margin-bottom:16px;display:none}
+  .msg.ok{display:block;background:rgba(52,211,153,.14);
+          border:1px solid var(--accent2)}
+  .msg.err{display:block;background:rgba(248,113,113,.14);
+           border:1px solid var(--danger)}
+  .dataset-item{display:flex;justify-content:space-between;align-items:center;
+    gap:8px;padding:10px 12px;border:1px solid var(--border);
+    border-radius:10px;margin-bottom:8px;background:var(--panel2);cursor:pointer}
+  .dataset-item.active{border-color:var(--accent)}
+  .dataset-item small{color:var(--muted);display:block}
+  .dataset-item .del{background:transparent;color:var(--danger);
+                     border:1px solid var(--danger);padding:4px 10px}
+  ul.insights{margin:0;padding-inline-start:20px;line-height:1.9}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{background:var(--panel);color:var(--muted);
+               border:1px solid var(--border)}
+  .tabs button.active{background:var(--accent);color:#082f49}
+  .hidden{display:none}
+  code{direction:ltr;unicode-bidi:embed;color:var(--warn)}
+  footer{text-align:center;color:var(--muted);padding:24px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-i18n="title">📊 منصة تحليل البيانات الضخمة</h1>
+    <p data-i18n="subtitle">ارفع بياناتك، حلّلها، استعلم عنها، وتنبّأ بالمستقبل — من واجهة واحدة</p>
+  </div>
+  <div class="row" style="flex:0 1 auto;align-items:center">
+    <span class="badge" id="healthBadge">…</span>
+    <button class="secondary" id="langToggle" type="button">English</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ sidebar: data sources ============ -->
+  <aside>
+    <section class="card">
+      <h2 data-i18n="demoTitle">🎲 بيانات تجريبية جاهزة</h2>
+      <label data-i18n="scenario">السيناريو</label>
+      <select id="demoScenario">
+        <option value="sales">مبيعات / Sales</option>
+        <option value="finance">أسهم / Finance</option>
+        <option value="weather">طقس / Weather</option>
+        <option value="users">مستخدمون / Users</option>
+      </select>
+      <div class="row">
+        <div>
+          <label data-i18n="rows">عدد الصفوف</label>
+          <input id="demoRows" type="number" value="120" min="1" max="10000">
+        </div>
+        <div>
+          <label data-i18n="seed">البذرة (Seed)</label>
+          <input id="demoSeed" type="number" value="42">
+        </div>
+      </div>
+      <div class="row">
+        <button id="demoBtn" type="button" data-i18n="generate">توليد البيانات</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="uploadTitle">⬆️ رفع مجموعة بيانات</h2>
+      <label data-i18n="dsName">اسم المجموعة</label>
+      <input id="uploadName" type="text" placeholder="my-dataset">
+      <label data-i18n="fileLabel">ملف CSV أو JSON</label>
+      <input id="uploadFile" type="file" accept=".csv,.json,.txt">
+      <label data-i18n="pasteLabel">أو الصق المحتوى هنا (CSV / JSON)</label>
+      <textarea id="uploadText"
+        placeholder="region,revenue&#10;Cairo,1200&#10;Giza,900"></textarea>
+      <div class="row">
+        <button id="uploadBtn" type="button" data-i18n="upload">رفع وتحليل</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="datasetsTitle">🗂️ المجموعات المحفوظة</h2>
+      <div id="datasetList"><p style="color:var(--muted)" data-i18n="noDatasets">
+        لا توجد مجموعات بعد — ولّد بيانات تجريبية أو ارفع ملفًا.</p></div>
+      <div class="row">
+        <button class="secondary" id="refreshBtn" type="button"
+                data-i18n="refresh">تحديث القائمة</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ main panel ============ -->
+  <section>
+    <div class="msg" id="message" role="status"></div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="active" data-tab="overview"
+              data-i18n="tabOverview">نظرة عامة</button>
+      <button type="button" data-tab="analyze"
+              data-i18n="tabAnalyze">التحليل</button>
+      <button type="button" data-tab="query"
+              data-i18n="tabQuery">الاستعلام</button>
+      <button type="button" data-tab="forecast"
+              data-i18n="tabForecast">التنبؤ</button>
+    </div>
+
+    <div id="tab-overview">
+      <div class="card">
+        <h2 data-i18n="overviewTitle">نظرة عامة على البيانات</h2>
+        <div class="stats" id="overviewStats"></div>
+        <h3 data-i18n="preview">معاينة الصفوف</h3>
+        <div id="previewTable"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="columnsTitle">ملف الأعمدة</h2>
+        <div id="columnsTable"></div>
+      </div>
+    </div>
+
+    <div id="tab-analyze" class="hidden">
+      <div class="card">
+        <h2 data-i18n="analyzeTitle">التحليل والتجميع</h2>
+        <div class="row">
+          <div><label data-i18n="groupBy">التجميع حسب</label>
+               <select id="groupBy"></select></div>
+          <div><label data-i18n="metric">المقياس الرقمي</label>
+               <select id="metric"></select></div>
+          <div><label data-i18n="agg">الدالة</label>
+            <select id="agg">
+              <option value="mean">mean — المتوسط</option>
+              <option value="sum">sum — المجموع</option>
+              <option value="count">count — العدد</option>
+              <option value="median">median — الوسيط</option>
+              <option value="min">min — الأصغر</option>
+              <option value="max">max — الأكبر</option>
+              <option value="std">std — الانحراف المعياري</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <button id="analyzeBtn" type="button" data-i18n="runAnalyze">تشغيل التحليل</button>
+        </div>
+        <h3 data-i18n="groupChart">رسم المجموعات</h3>
+        <canvas id="groupCanvas" width="900" height="300"></canvas>
+        <div id="groupTable" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="insightsTitle">💡 رؤى تلقائية</h2>
+        <ul class="insights" id="insightsList"></ul>
+        <h3 data-i18n="corrTitle">أقوى الارتباطات</h3>
+        <div id="corrTable"></div>
+        <h3 data-i18n="histTitle">التوزيع التكراري</h3>
+        <canvas id="histCanvas" width="900" height="300"></canvas>
+      </div>
+    </div>
+
+    <div id="tab-query" class="hidden">
+      <div class="card">
+        <h2 data-i18n="queryTitle">استعلام وتصفية</h2>
+        <div class="row">
+          <div><label data-i18n="qColumn">العمود</label>
+               <select id="qColumn"></select></div>
+          <div><label data-i18n="qOp">العامل</label>
+            <select id="qOp">
+              <option value="eq">= يساوي</option>
+              <option value="ne">≠ لا يساوي</option>
+              <option value="gt">&gt; أكبر من</option>
+              <option value="gte">≥ أكبر أو يساوي</option>
+              <option value="lt">&lt; أصغر من</option>
+              <option value="lte">≤ أصغر أو يساوي</option>
+              <option value="contains">يحتوي على</option>
+              <option value="not_null">غير فارغ</option>
+              <option value="is_null">فارغ</option>
+            </select></div>
+          <div><label data-i18n="qValue">القيمة</label>
+               <input id="qValue" type="text"></div>
+        </div>
+        <div class="row">
+          <div><label data-i18n="qSort">الترتيب حسب</label>
+               <select id="qSort"></select></div>
+          <div><label data-i18n="qLimit">الحد الأقصى للصفوف</label>
+               <input id="qLimit" type="number" value="25" min="1" max="1000"></div>
+          <div><label data-i18n="qDesc">تنازلي؟</label>
+            <select id="qDesc">
+              <option value="false">لا / No</option>
+              <option value="true">نعم / Yes</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <button id="queryBtn" type="button" data-i18n="runQuery">تنفيذ الاستعلام</button>
+        </div>
+        <p id="querySummary" style="color:var(--muted)"></p>
+        <div id="queryTable"></div>
+      </div>
+    </div>
+
+    <div id="tab-forecast" class="hidden">
+      <div class="card">
+        <h2 data-i18n="forecastTitle">التنبؤ بالسلاسل الزمنية</h2>
+        <div class="row">
+          <div><label data-i18n="fColumn">العمود الرقمي</label>
+               <select id="fColumn"></select></div>
+          <div><label data-i18n="fPeriods">عدد الفترات القادمة</label>
+               <input id="fPeriods" type="number" value="12" min="1" max="365"></div>
+          <div><label data-i18n="fMethod">الطريقة</label>
+            <select id="fMethod">
+              <option value="linear">linear — انحدار خطي</option>
+              <option value="moving_average">moving_average — متوسط متحرك</option>
+              <option value="exponential">exponential — تنعيم أسي</option>
+              <option value="seasonal">seasonal — موسمي</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <button id="forecastBtn" type="button" data-i18n="runForecast">تشغيل التنبؤ</button>
+        </div>
+        <div class="stats" id="forecastStats" style="margin:16px 0"></div>
+        <canvas id="forecastCanvas" width="900" height="300"></canvas>
+        <div id="forecastTable" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">منصة تحليل البيانات — واجهة برمجية JSON على</span>
+  <code>/api/docs</code> · <code>/api/health</code>
+</footer>
+
+<script>
+"use strict";
+/* ================= i18n (Arabic RTL default, English toggle) ================= */
+const I18N = {
+  ar: {dir:"rtl", toggle:"English",
+    title:"📊 منصة تحليل البيانات الضخمة",
+    subtitle:"ارفع بياناتك، حلّلها، استعلم عنها، وتنبّأ بالمستقبل — من واجهة واحدة",
+    demoTitle:"🎲 بيانات تجريبية جاهزة", scenario:"السيناريو",
+    rows:"عدد الصفوف", seed:"البذرة (Seed)", generate:"توليد البيانات",
+    uploadTitle:"⬆️ رفع مجموعة بيانات", dsName:"اسم المجموعة",
+    fileLabel:"ملف CSV أو JSON", pasteLabel:"أو الصق المحتوى هنا (CSV / JSON)",
+    upload:"رفع وتحليل", datasetsTitle:"🗂️ المجموعات المحفوظة",
+    noDatasets:"لا توجد مجموعات بعد — ولّد بيانات تجريبية أو ارفع ملفًا.",
+    refresh:"تحديث القائمة", tabOverview:"نظرة عامة", tabAnalyze:"التحليل",
+    tabQuery:"الاستعلام", tabForecast:"التنبؤ",
+    overviewTitle:"نظرة عامة على البيانات", preview:"معاينة الصفوف",
+    columnsTitle:"ملف الأعمدة", analyzeTitle:"التحليل والتجميع",
+    groupBy:"التجميع حسب", metric:"المقياس الرقمي", agg:"الدالة",
+    runAnalyze:"تشغيل التحليل", groupChart:"رسم المجموعات",
+    insightsTitle:"💡 رؤى تلقائية", corrTitle:"أقوى الارتباطات",
+    histTitle:"التوزيع التكراري", queryTitle:"استعلام وتصفية",
+    qColumn:"العمود", qOp:"العامل", qValue:"القيمة", qSort:"الترتيب حسب",
+    qLimit:"الحد الأقصى للصفوف", qDesc:"تنازلي؟", runQuery:"تنفيذ الاستعلام",
+    forecastTitle:"التنبؤ بالسلاسل الزمنية", fColumn:"العمود الرقمي",
+    fPeriods:"عدد الفترات القادمة", fMethod:"الطريقة",
+    runForecast:"تشغيل التنبؤ",
+    footer:"منصة تحليل البيانات — واجهة برمجية JSON على",
+    ready:"جاهز", needData:"اختر أو ولّد مجموعة بيانات أولًا",
+    generated:"تم توليد البيانات بنجاح", uploaded:"تم رفع البيانات بنجاح",
+    matched:"صف مطابق", shown:"المعروض"},
+  en: {dir:"ltr", toggle:"العربية",
+    title:"📊 Mega Data Analysis Platform",
+    subtitle:"Upload, profile, query and forecast your data — one dashboard",
+    demoTitle:"🎲 Synthetic demo data", scenario:"Scenario",
+    rows:"Row count", seed:"Seed", generate:"Generate dataset",
+    uploadTitle:"⬆️ Upload a dataset", dsName:"Dataset name",
+    fileLabel:"CSV or JSON file", pasteLabel:"Or paste content (CSV / JSON)",
+    upload:"Upload & analyze", datasetsTitle:"🗂️ Stored datasets",
+    noDatasets:"No datasets yet — generate a demo or upload a file.",
+    refresh:"Refresh list", tabOverview:"Overview", tabAnalyze:"Analyze",
+    tabQuery:"Query", tabForecast:"Forecast",
+    overviewTitle:"Dataset overview", preview:"Row preview",
+    columnsTitle:"Column profile", analyzeTitle:"Analysis & grouping",
+    groupBy:"Group by", metric:"Numeric metric", agg:"Aggregation",
+    runAnalyze:"Run analysis", groupChart:"Group chart",
+    insightsTitle:"💡 Automatic insights", corrTitle:"Strongest correlations",
+    histTitle:"Histogram", queryTitle:"Query & filter",
+    qColumn:"Column", qOp:"Operator", qValue:"Value", qSort:"Sort by",
+    qLimit:"Row limit", qDesc:"Descending?", runQuery:"Run query",
+    forecastTitle:"Time-series forecast", fColumn:"Numeric column",
+    fPeriods:"Future periods", fMethod:"Method",
+    runForecast:"Run forecast",
+    footer:"Data Analysis Platform — JSON API at",
+    ready:"ready", needData:"Pick or generate a dataset first",
+    generated:"Demo dataset generated", uploaded:"Dataset uploaded",
+    matched:"matched rows", shown:"shown"}
+};
+let lang = "ar";
+const t = key => (I18N[lang][key] || key);
+const $ = id => document.getElementById(id);
+let currentDataset = null;   // {id, name, columns, row_count, ...}
+let currentProfile = null;
+
+function applyLang(next){
+  lang = next;
+  const root = $("root");
+  root.lang = lang; root.dir = I18N[lang].dir;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  $("langToggle").textContent = I18N[lang].toggle;
+}
+$("langToggle").addEventListener("click",
+  () => applyLang(lang === "ar" ? "en" : "ar"));
+
+/* ================= API helper ================= */
+async function api(path, options){
+  const res = await fetch(path, Object.assign(
+    {headers:{"Content-Type":"application/json"}}, options || {}));
+  let payload = null;
+  try { payload = await res.json(); } catch(e) { /* non-JSON */ }
+  if (!res.ok || !payload || payload.ok === false){
+    const msg = payload && payload.error ? payload.error.message
+                                         : ("HTTP " + res.status);
+    throw new Error(msg);
+  }
+  return payload.data;
+}
+const post = (path, body) => api(path,
+  {method:"POST", body:JSON.stringify(body)});
+
+function showMessage(text, ok){
+  const box = $("message");
+  box.textContent = text;
+  box.className = "msg " + (ok ? "ok" : "err");
+}
+const esc = v => String(v === null || v === undefined ? "" : v)
+  .replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",
+                              '"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => (typeof v === "number")
+  ? v.toLocaleString(undefined, {maximumFractionDigits:3}) : esc(v);
+
+function renderTable(el, rows, columns){
+  if (!rows || !rows.length){ el.innerHTML = "<p>—</p>"; return; }
+  const cols = columns || Object.keys(rows[0]);
+  el.innerHTML = "<table><thead><tr>" +
+    cols.map(c => "<th>" + esc(c) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + cols.map(c =>
+      "<td>" + fmt(r[c]) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table>";
+}
+function statCard(num, lbl){
+  return '<div class="stat"><div class="num">' + fmt(num) +
+         '</div><div class="lbl">' + esc(lbl) + "</div></div>";
+}
+function fillSelect(id, values, keep){
+  const sel = $(id), old = keep ? sel.value : null;
+  sel.innerHTML = values.map(v =>
+    '<option value="' + esc(v) + '">' + esc(v) + "</option>").join("");
+  if (old && values.includes(old)) sel.value = old;
+}
+
+/* ================= dataset lifecycle ================= */
+async function refreshDatasets(){
+  const data = await api("/api/datasets");
+  const list = $("datasetList");
+  if (!data.datasets.length){
+    list.innerHTML = '<p style="color:var(--muted)">' + t("noDatasets") + "</p>";
+    return;
+  }
+  list.innerHTML = "";
+  data.datasets.forEach(ds => {
+    const item = document.createElement("div");
+    item.className = "dataset-item" +
+      (currentDataset && currentDataset.id === ds.id ? " active" : "");
+    item.innerHTML = "<div><b>" + esc(ds.name) + "</b><small>" +
+      ds.row_count + " × " + ds.column_count + " · " + esc(ds.source) +
+      "</small></div>";
+    const del = document.createElement("button");
+    del.className = "del"; del.type = "button"; del.textContent = "✕";
+    del.addEventListener("click", async ev => {
+      ev.stopPropagation();
+      await api("/api/datasets/" + ds.id, {method:"DELETE"});
+      if (currentDataset && currentDataset.id === ds.id) currentDataset = null;
+      refreshDatasets();
+    });
+    item.appendChild(del);
+    item.addEventListener("click", () => selectDataset(ds));
+    list.appendChild(item);
+  });
+}
+
+async function selectDataset(ds){
+  currentDataset = ds;
+  const [detail, profile] = await Promise.all([
+    api("/api/datasets/" + ds.id + "?limit=15"),
+    post("/api/profile", {dataset_id: ds.id})
+  ]);
+  currentProfile = profile;
+  $("overviewStats").innerHTML =
+    statCard(profile.row_count, lang === "ar" ? "صف" : "rows") +
+    statCard(profile.column_count, lang === "ar" ? "عمود" : "columns") +
+    statCard(profile.numeric_columns.length,
+             lang === "ar" ? "أعمدة رقمية" : "numeric columns") +
+    statCard(profile.missing_pct + "%",
+             lang === "ar" ? "قيم مفقودة" : "missing cells") +
+    statCard(profile.duplicate_rows,
+             lang === "ar" ? "صفوف مكررة" : "duplicate rows");
+  renderTable($("previewTable"), detail.preview, detail.columns);
+  renderTable($("columnsTable"), profile.column_profiles.map(c => ({
+    column: c.name, type: c.type, count: c.count, missing: c.missing,
+    unique: c.unique,
+    mean: c.stats ? c.stats.mean : "",
+    min: c.stats ? c.stats.min : (c.min || ""),
+    max: c.stats ? c.stats.max : (c.max || ""),
+    top: c.top_values && c.top_values.length ? c.top_values[0].value : ""
+  })));
+  fillSelect("groupBy", profile.categorical_columns.length
+             ? profile.categorical_columns : profile.columns);
+  fillSelect("metric", profile.numeric_columns);
+  fillSelect("qColumn", profile.columns);
+  fillSelect("qSort", profile.columns);
+  fillSelect("fColumn", profile.numeric_columns);
+  refreshDatasets();
+}
+
+function requireDataset(){
+  if (!currentDataset){ showMessage(t("needData"), false); return false; }
+  return true;
+}
+
+/* ================= actions ================= */
+$("demoBtn").addEventListener("click", async () => {
+  try {
+    const ds = await post("/api/demo", {
+      scenario: $("demoScenario").value,
+      rows: parseInt($("demoRows").value, 10) || 120,
+      seed: parseInt($("demoSeed").value, 10) || 42
+    });
+    showMessage(t("generated") + ": " + ds.name, true);
+    await selectDataset(ds);
+    runAnalyze(); runForecast();
+  } catch(e){ showMessage(e.message, false); }
+});
+
+$("uploadBtn").addEventListener("click", async () => {
+  try {
+    const name = $("uploadName").value.trim() || "uploaded-dataset";
+    const file = $("uploadFile").files[0];
+    let content = $("uploadText").value.trim();
+    if (file) content = await file.text();
+    if (!content) throw new Error(t("needData"));
+    const isJson = content.startsWith("[") || content.startsWith("{");
+    const ds = await post("/api/datasets", {
+      name: name, format: isJson ? "json" : "csv", content: content
+    });
+    showMessage(t("uploaded") + ": " + ds.name, true);
+    await selectDataset(ds);
+  } catch(e){ showMessage(e.message, false); }
+});
+$("refreshBtn").addEventListener("click",
+  () => refreshDatasets().catch(e => showMessage(e.message, false)));
+
+/* ================= charts (plain canvas, no libraries) ================= */
+function drawBars(canvas, labels, values, color){
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!values.length) return;
+  const max = Math.max.apply(null, values.concat([0]));
+  const min = Math.min.apply(null, values.concat([0]));
+  const span = (max - min) || 1, pad = 46, bw = (W - pad * 2) / values.length;
+  const zeroY = pad + (H - pad * 2) * (max / span);
+  ctx.strokeStyle = "#475569"; ctx.beginPath();
+  ctx.moveTo(pad, zeroY); ctx.lineTo(W - pad, zeroY); ctx.stroke();
+  ctx.fillStyle = color || "#38bdf8"; ctx.font = "12px sans-serif";
+  ctx.textAlign = "center";
+  values.forEach((v, i) => {
+    const h = (H - pad * 2) * Math.abs(v) / span;
+    const x = pad + i * bw + bw * 0.15;
+    ctx.fillRect(x, v >= 0 ? zeroY - h : zeroY, bw * 0.7, h);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(String(labels[i]).slice(0, 12), x + bw * 0.35, H - 14);
+    ctx.fillText(fmt(v), x + bw * 0.35,
+                 v >= 0 ? zeroY - h - 6 : zeroY + h + 16);
+    ctx.fillStyle = color || "#38bdf8";
+  });
+}
+
+function drawForecast(canvas, history, points){
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const future = points.map(p => p.forecast);
+  const upper = points.map(p => p.upper), lower = points.map(p => p.lower);
+  const all = history.concat(upper, lower);
+  const max = Math.max.apply(null, all), min = Math.min.apply(null, all);
+  const span = (max - min) || 1, pad = 44;
+  const total = history.length + future.length;
+  const X = i => pad + (W - pad * 2) * i / Math.max(total - 1, 1);
+  const Y = v => pad + (H - pad * 2) * (1 - (v - min) / span);
+  // confidence band
+  ctx.beginPath();
+  upper.forEach((v, i) => { const x = X(history.length + i);
+    i === 0 ? ctx.moveTo(x, Y(v)) : ctx.lineTo(x, Y(v)); });
+  lower.slice().reverse().forEach((v, i) =>
+    ctx.lineTo(X(total - 1 - i), Y(v)));
+  ctx.closePath(); ctx.fillStyle = "rgba(52,211,153,.18)"; ctx.fill();
+  // history line
+  ctx.beginPath(); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+  history.forEach((v, i) => i === 0 ? ctx.moveTo(X(i), Y(v))
+                                    : ctx.lineTo(X(i), Y(v)));
+  ctx.stroke();
+  // forecast line (dashed, continues from last history point)
+  ctx.beginPath(); ctx.strokeStyle = "#34d399"; ctx.setLineDash([6, 4]);
+  ctx.moveTo(X(history.length - 1), Y(history[history.length - 1]));
+  future.forEach((v, i) => ctx.lineTo(X(history.length + i), Y(v)));
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#cbd5e1"; ctx.font = "12px sans-serif";
+  ctx.fillText(fmt(max), 6, Y(max) + 4);
+  ctx.fillText(fmt(min), 6, Y(min) + 4);
+}
+
+/* ================= analyze / query / forecast ================= */
+async function runAnalyze(){
+  if (!requireDataset()) return;
+  try {
+    const data = await post("/api/analyze", {
+      dataset_id: currentDataset.id,
+      group_by: $("groupBy").value || undefined,
+      metric: $("metric").value || undefined,
+      agg: $("agg").value,
+      histogram: $("metric").value || undefined, bins: 10
+    });
+    if (data.group_by){
+      drawBars($("groupCanvas"),
+               data.group_by.groups.map(g => g.group),
+               data.group_by.groups.map(g => g.value || 0));
+      renderTable($("groupTable"), data.group_by.groups);
+    }
+    $("insightsList").innerHTML =
+      data.insights.map(s => "<li>" + esc(s) + "</li>").join("");
+    renderTable($("corrTable"), data.top_correlations);
+    if (data.histogram){
+      drawBars($("histCanvas"),
+               data.histogram.bins.map(b => fmt(b.start)),
+               data.histogram.bins.map(b => b.count), "#fbbf24");
+    }
+  } catch(e){ showMessage(e.message, false); }
+}
+$("analyzeBtn").addEventListener("click", runAnalyze);
+
+$("queryBtn").addEventListener("click", async () => {
+  if (!requireDataset()) return;
+  try {
+    const op = $("qOp").value;
+    const raw = $("qValue").value;
+    const value = raw === "" ? null
+      : (isNaN(Number(raw)) ? raw : Number(raw));
+    const filters = (op === "is_null" || op === "not_null" || raw !== "")
+      ? [{column: $("qColumn").value, op: op, value: value}] : [];
+    const data = await post("/api/query", {
+      dataset_id: currentDataset.id, filters: filters,
+      sort_by: $("qSort").value || undefined,
+      descending: $("qDesc").value === "true",
+      limit: parseInt($("qLimit").value, 10) || 25
+    });
+    $("querySummary").textContent =
+      data.total_matched + " " + t("matched") + " · " +
+      data.returned + " " + t("shown");
+    renderTable($("queryTable"), data.rows, data.columns);
+  } catch(e){ showMessage(e.message, false); }
+});
+
+async function runForecast(){
+  if (!requireDataset() || !$("fColumn").value) return;
+  try {
+    const data = await post("/api/forecast", {
+      dataset_id: currentDataset.id, column: $("fColumn").value,
+      periods: parseInt($("fPeriods").value, 10) || 12,
+      method: $("fMethod").value
+    });
+    $("forecastStats").innerHTML =
+      statCard(data.last_value, lang === "ar" ? "آخر قيمة" : "last value") +
+      statCard(data.trend.slope_per_step,
+               lang === "ar" ? "الميل لكل خطوة" : "slope / step") +
+      statCard(data.trend.r_squared, "R²") +
+      statCard(data.metrics ? data.metrics.mae : "—", "MAE") +
+      statCard(data.metrics ? data.metrics.rmse : "—", "RMSE");
+    drawForecast($("forecastCanvas"), data.history, data.forecast);
+    renderTable($("forecastTable"), data.forecast);
+  } catch(e){ showMessage(e.message, false); }
+}
+$("forecastBtn").addEventListener("click", runForecast);
+
+/* ================= tabs + boot ================= */
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button")
+      .forEach(b => b.classList.toggle("active", b === btn));
+    ["overview", "analyze", "query", "forecast"].forEach(name =>
+      $("tab-" + name).classList.toggle("hidden", name !== btn.dataset.tab));
+  });
+});
+
+(async function boot(){
+  applyLang("ar");
+  try {
+    const health = await api("/api/health");
+    $("healthBadge").innerHTML =
+      "API <b>" + esc(health.status) + "</b> · v" + esc(health.version) +
+      " · " + health.datasets + " datasets";
+    await refreshDatasets();
+    // Start with a demo dataset so the dashboard is alive immediately.
+    const ds = await post("/api/demo",
+      {scenario:"sales", rows:120, seed:42, name:"demo-sales"});
+    await selectDataset(ds);
+    runAnalyze(); runForecast();
+  } catch(e){
+    $("healthBadge").textContent = "API offline";
+    showMessage(e.message, false);
+  }
+})();
+</script>
+</body>
+</html>
