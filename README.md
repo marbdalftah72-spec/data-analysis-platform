@@ -345,3 +345,18 @@ and add tests for new behaviour.
 ## License
 
 [MIT](LICENSE) © 2026 Ammar Studio
+
+
+---
+
+## 🖼️ Project Snapshot
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:134e5e,100:71b280&height=160&section=header&text=Data%20Analysis%20Platform&fontSize=36&fontColor=ffffff&animation=fadeIn" alt="Data Analysis Platform cover" width="100%" />
+
+<a href="https://github.com/marbdalftah72-spec/data-analysis-platform"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=data-analysis-platform&theme=tokyonight&hide_border=true" alt="Data Analysis Platform card" /></a>
+
+**[🌐 Portfolio](https://marbdalftah72-spec.github.io/portfolio/) · [💼 LinkedIn](https://www.linkedin.com/in/ammar-abdelfttah-4279b0325/)**
+
+</div>
