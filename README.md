@@ -357,6 +357,6 @@ and add tests for new behaviour.
 
 <a href="https://github.com/marbdalftah72-spec/data-analysis-platform"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=data-analysis-platform&theme=tokyonight&hide_border=true" alt="Data Analysis Platform card" /></a>
 
-**[🌐 Portfolio](https://marbdalftah72-spec.github.io/portfolio/) · [💼 LinkedIn](https://www.linkedin.com/in/ammar-abdelfttah-4279b0325/)**
+**[🌐 Portfolio](https://marbdalftah72-spec.github.io/portfolio/) · [💼 LinkedIn](https://www.linkedin.com/in/ammar-abdelfattah-ai/)**
 
 </div>
